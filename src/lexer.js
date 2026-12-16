@@ -1,9 +1,10 @@
-import { keywords } from "./tokens.js";
+import { keywords, tokenType } from "./tokens.js";
 import fs from "fs";
 
 function generateTokens(sourceCode) {
   let tokens = [];
   let str = "";
+  let tokenObj = {};
   console.log(JSON.stringify(sourceCode));
   for (let i = 0; i < sourceCode.length; i++) {
     if (
@@ -14,7 +15,19 @@ function generateTokens(sourceCode) {
       !sourceCode[i]
     ) {
       if (str.length > 0) {
-        tokens.push(str);
+        if(Object.hasOwn(keywords, str)) {
+            tokenObj = {
+                lexeme: str,
+                type:  keywords[str]
+            }
+        }else {
+            tokenObj = {
+                lexeme: str,
+                type:  tokenType.IDENTIFIER
+            }
+        }
+
+        tokens.push(tokenObj);
         str = "";
       }
     } else {
@@ -23,7 +36,8 @@ function generateTokens(sourceCode) {
     }
   }
 
-  console.log(tokens);
+  console.log(tokens)
+
 }
 
 export { generateTokens };
