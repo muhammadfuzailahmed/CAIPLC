@@ -1,0 +1,4 @@
+yo x be 10
+yo y be 20
+yo result be x plus y
+say result
