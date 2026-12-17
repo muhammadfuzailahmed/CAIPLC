@@ -53,12 +53,14 @@ function generateTokens(sourceCode) {
     }
     // left parentheses
     else if (sourceCode[i] === "(") {
-      tokenObj = {
-        lexeme: str,
-        type: classifyLexemeType(str),
-      };
-      tokens.push(tokenObj);
-      str = "";
+      if (str.length > 0) {
+        tokenObj = {
+          lexeme: str,
+          type: classifyLexemeType(str),
+        };
+        tokens.push(tokenObj);
+        str = "";
+      }
       str = sourceCode[i];
       tokenObj = {
         lexeme: str,
