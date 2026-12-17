@@ -25,7 +25,9 @@ function generateTokens(sourceCode) {
         tokens.push(tokenObj);
         str = "";
       }
-    } else if (sourceCode[i] === `"`) {
+    }
+    // reading complete strings
+    else if (sourceCode[i] === `"`) {
       str += sourceCode[i];
       i++;
       while (
@@ -48,7 +50,9 @@ function generateTokens(sourceCode) {
         str = "";
         i--; // optional but safer
       }
-    } else if (sourceCode[i] === "(") {
+    }
+    // left parentheses
+    else if (sourceCode[i] === "(") {
       tokenObj = {
         lexeme: str,
         type: classifyLexemeType(str),
@@ -62,7 +66,9 @@ function generateTokens(sourceCode) {
       };
       tokens.push(tokenObj);
       str = "";
-    } else if (sourceCode[i] === ")") {
+    }
+    // right parentheses
+    else if (sourceCode[i] === ")") {
       tokenObj = {
         lexeme: str,
         type: classifyLexemeType(str),
@@ -76,6 +82,25 @@ function generateTokens(sourceCode) {
       };
       tokens.push(tokenObj);
       str = "";
+    }
+    // reading comments
+    else if (sourceCode[i] === "#") {
+      if (str.length > 0) {
+        tokenObj = {
+          lexeme: str,
+          type: classifyLexemeType(str),
+        };
+        tokens.push(tokenObj);
+        str = "";
+      }
+      while (
+        i < sourceCode.length &&
+        sourceCode[i] !== "\n" &&
+        sourceCode[i] !== "\r"
+      ) {
+        i++;
+      }
+      i--;
     } else {
       str += sourceCode[i];
     }
