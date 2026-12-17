@@ -48,6 +48,34 @@ function generateTokens(sourceCode) {
         str = "";
         i--; // optional but safer
       }
+    } else if (sourceCode[i] === "(") {
+      tokenObj = {
+        lexeme: str,
+        type: classifyLexemeType(str),
+      };
+      tokens.push(tokenObj);
+      str = "";
+      str = sourceCode[i];
+      tokenObj = {
+        lexeme: str,
+        type: classifyLexemeType(str),
+      };
+      tokens.push(tokenObj);
+      str = "";
+    } else if (sourceCode[i] === ")") {
+      tokenObj = {
+        lexeme: str,
+        type: classifyLexemeType(str),
+      };
+      tokens.push(tokenObj);
+      str = "";
+      str = sourceCode[i];
+      tokenObj = {
+        lexeme: str,
+        type: classifyLexemeType(str),
+      };
+      tokens.push(tokenObj);
+      str = "";
     } else {
       str += sourceCode[i];
     }
