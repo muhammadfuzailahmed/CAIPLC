@@ -65,7 +65,9 @@ const keywords = {
   keep: tokenType.WHILE,
   do: tokenType.DO,
   true: tokenType.BOOLEAN,
-  false: tokenType.BOOLEAN
+  false: tokenType.BOOLEAN,
+  "(": tokenType.LPAREN,
+  ")": tokenType.RPAREN,
 };
 
 export {keywords, tokenType}
