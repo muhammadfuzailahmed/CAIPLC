@@ -1,43 +1,64 @@
 import { keywords, tokenType } from "./tokens.js";
-import fs from "fs";
+
+const integerPattern = /^[0-9]+$/;
+const floatPattern = /^[0-9]+\.[0-9]+$/;
+const identifierPattern = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+const stringPattern = /^"[^"\r\n]*"$/;
 
 function generateTokens(sourceCode) {
   let tokens = [];
   let str = "";
   let tokenObj = {};
-  console.log(JSON.stringify(sourceCode));
+
   for (let i = 0; i < sourceCode.length; i++) {
     if (
       sourceCode[i] === " " ||
       sourceCode[i] === "\t" ||
       sourceCode[i] === "\r" ||
-      sourceCode[i] === "\n" ||
-      !sourceCode[i]
+      sourceCode[i] === "\n"
     ) {
       if (str.length > 0) {
-        if(Object.hasOwn(keywords, str)) {
-            tokenObj = {
-                lexeme: str,
-                type:  keywords[str]
-            }
-        }else {
-            tokenObj = {
-                lexeme: str,
-                type:  tokenType.IDENTIFIER
-            }
-        }
-
+        tokenObj = {
+          lexeme: str,
+          type: classifyLexemeType(str),
+        };
         tokens.push(tokenObj);
         str = "";
       }
     } else {
       str += sourceCode[i];
-      continue;
     }
   }
 
-  console.log(tokens)
+  if (str.length > 0) {
+    tokenObj = {
+      lexeme: str,
+      type: classifyLexemeType(str),
+    };
+    tokens.push(tokenObj);
+    str = "";
+  }
 
+  console.log(tokens);
+}
+
+function classifyLexemeType(str) {
+
+  const lowerCaseStr = str.toLowerCase();
+
+  if (Object.hasOwn(keywords, lowerCaseStr)) {
+    return keywords[lowerCaseStr];
+  } else if (integerPattern.test(str)) {
+    return tokenType.INTEGER;
+  } else if (floatPattern.test(str)) {
+    return tokenType.FLOAT;
+  } else if (identifierPattern.test(str)) {
+    return tokenType.IDENTIFIER;
+  } else if (stringPattern.test(str)) {
+    return tokenType.STRING;
+  } else {
+    return "UNCLASSIFIED";
+  }
 }
 
 export { generateTokens };

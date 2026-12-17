@@ -1,4 +1,5 @@
 yo x be 10
 yo y be 20
-yo result be x plus y
+yo z be 12.5
+yo result be x plus y plus z
 say result
