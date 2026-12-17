@@ -25,6 +25,29 @@ function generateTokens(sourceCode) {
         tokens.push(tokenObj);
         str = "";
       }
+    } else if (sourceCode[i] === `"`) {
+      str += sourceCode[i];
+      i++;
+      while (
+        sourceCode[i] !== `"` &&
+        i < sourceCode.length &&
+        sourceCode[i] !== "\r" &&
+        sourceCode[i] !== "\n"
+      ) {
+        str += sourceCode[i];
+        i++;
+      }
+      if (sourceCode[i] === `"`) {
+        str += sourceCode[i];
+      } else {
+        tokenObj = {
+          lexeme: str,
+          type: "UNCLASSIFIED",
+        };
+        tokens.push(tokenObj);
+        str = "";
+        i--; // optional but safer
+      }
     } else {
       str += sourceCode[i];
     }
@@ -43,7 +66,6 @@ function generateTokens(sourceCode) {
 }
 
 function classifyLexemeType(str) {
-
   const lowerCaseStr = str.toLowerCase();
 
   if (Object.hasOwn(keywords, lowerCaseStr)) {
