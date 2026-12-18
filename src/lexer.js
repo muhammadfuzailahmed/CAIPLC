@@ -9,6 +9,9 @@ function generateTokens(sourceCode) {
   let tokens = [];
   let str = "";
   let tokenObj = {};
+  let line = 1;
+  let column = 1;
+  let startColumn = 1;
 
   for (let i = 0; i < sourceCode.length; i++) {
     if (
@@ -16,19 +19,26 @@ function generateTokens(sourceCode) {
       sourceCode[i] === "\t" ||
       sourceCode[i] === "\r"
     ) {
+      if (sourceCode[i] === "\t" || sourceCode[i] === " ") {
+        column++;
+      }
       if (str.length > 0) {
         tokenObj = {
           lexeme: str,
           type: classifyLexemeType(str),
+          line: line,
+          column: startColumn,
         };
         tokens.push(tokenObj);
         str = "";
       }
     }
-    // reading complete strings
+    // reading complete strings ✅
     else if (sourceCode[i] === `"`) {
+      startColumn = column;
       str += sourceCode[i];
       i++;
+      column++;
       while (
         sourceCode[i] !== `"` &&
         i < sourceCode.length &&
@@ -36,17 +46,27 @@ function generateTokens(sourceCode) {
         sourceCode[i] !== "\n"
       ) {
         str += sourceCode[i];
+        column++;
         i++;
       }
       if (sourceCode[i] === `"`) {
         str += sourceCode[i];
+        column++;
       } else {
         tokenObj = {
           lexeme: str,
-          type: "UNCLASSIFIED",
+          type: classifyLexemeType(str),
+          line: line,
+          column: startColumn,
         };
         tokens.push(tokenObj);
         str = "";
+        if (sourceCode[i] === "\r" || sourceCode[i] === "\n") {
+          column = column;
+        } else {
+          column++;
+          startColumn = column;
+        }
         i--; // optional but safer
       }
     }
@@ -56,6 +76,8 @@ function generateTokens(sourceCode) {
         tokenObj = {
           lexeme: str,
           type: classifyLexemeType(str),
+          line: line,
+          column: startColumn,
         };
         tokens.push(tokenObj);
         str = "";
@@ -64,9 +86,13 @@ function generateTokens(sourceCode) {
       tokenObj = {
         lexeme: str,
         type: classifyLexemeType(str),
+        line: line,
+        column: column,
       };
       tokens.push(tokenObj);
       str = "";
+      column++;
+      startColumn = column;
     }
     // right parentheses
     else if (sourceCode[i] === ")") {
@@ -74,6 +100,8 @@ function generateTokens(sourceCode) {
         tokenObj = {
           lexeme: str,
           type: classifyLexemeType(str),
+          line: line,
+          column: startColumn,
         };
         tokens.push(tokenObj);
         str = "";
@@ -82,9 +110,13 @@ function generateTokens(sourceCode) {
       tokenObj = {
         lexeme: str,
         type: classifyLexemeType(str),
+        line: line,
+        column: column,
       };
       tokens.push(tokenObj);
       str = "";
+      column++;
+      startColumn = column;
     }
     // reading comments
     else if (sourceCode[i] === "#") {
@@ -92,6 +124,8 @@ function generateTokens(sourceCode) {
         tokenObj = {
           lexeme: str,
           type: classifyLexemeType(str),
+          line: line,
+          column: startColumn,
         };
         tokens.push(tokenObj);
         str = "";
@@ -102,6 +136,7 @@ function generateTokens(sourceCode) {
         sourceCode[i] !== "\r"
       ) {
         i++;
+        column++;
       }
       i--;
     }
@@ -111,6 +146,8 @@ function generateTokens(sourceCode) {
         tokenObj = {
           lexeme: str,
           type: classifyLexemeType(str),
+          line: line,
+          column: startColumn,
         };
         tokens.push(tokenObj);
         str = "";
@@ -118,11 +155,19 @@ function generateTokens(sourceCode) {
       tokenObj = {
         lexeme: sourceCode[i],
         type: tokenType.NEWLINE,
+        line: line,
+        column: column,
       };
       tokens.push(tokenObj);
       str = "";
+      line++;
+      column = 1;
     } else {
+      if (str.length === 0) {
+        startColumn = column;
+      }
       str += sourceCode[i];
+      column++;
     }
   }
 
@@ -130,6 +175,8 @@ function generateTokens(sourceCode) {
     tokenObj = {
       lexeme: str,
       type: classifyLexemeType(str),
+      line: line,
+      column: startColumn,
     };
     tokens.push(tokenObj);
     str = "";
@@ -138,6 +185,8 @@ function generateTokens(sourceCode) {
   tokenObj = {
     lexeme: "",
     type: tokenType.EOF,
+    line: line,
+    column: column,
   };
   tokens.push(tokenObj);
   str = "";
