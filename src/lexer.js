@@ -14,8 +14,7 @@ function generateTokens(sourceCode) {
     if (
       sourceCode[i] === " " ||
       sourceCode[i] === "\t" ||
-      sourceCode[i] === "\r" ||
-      sourceCode[i] === "\n"
+      sourceCode[i] === "\r"
     ) {
       if (str.length > 0) {
         tokenObj = {
@@ -71,12 +70,14 @@ function generateTokens(sourceCode) {
     }
     // right parentheses
     else if (sourceCode[i] === ")") {
-      tokenObj = {
-        lexeme: str,
-        type: classifyLexemeType(str),
-      };
-      tokens.push(tokenObj);
-      str = "";
+      if (str.length > 0) {
+        tokenObj = {
+          lexeme: str,
+          type: classifyLexemeType(str),
+        };
+        tokens.push(tokenObj);
+        str = "";
+      }
       str = sourceCode[i];
       tokenObj = {
         lexeme: str,
@@ -103,6 +104,23 @@ function generateTokens(sourceCode) {
         i++;
       }
       i--;
+    }
+    //newline
+    else if (sourceCode[i] === "\n") {
+      if (str.length > 0) {
+        tokenObj = {
+          lexeme: str,
+          type: classifyLexemeType(str),
+        };
+        tokens.push(tokenObj);
+        str = "";
+      }
+      tokenObj = {
+        lexeme: sourceCode[i],
+        type: tokenType.NEWLINE,
+      };
+      tokens.push(tokenObj);
+      str = "";
     } else {
       str += sourceCode[i];
     }
@@ -116,6 +134,13 @@ function generateTokens(sourceCode) {
     tokens.push(tokenObj);
     str = "";
   }
+
+  tokenObj = {
+    lexeme: "",
+    type: tokenType.EOF,
+  };
+  tokens.push(tokenObj);
+  str = "";
 
   console.log(tokens);
 }
