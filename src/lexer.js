@@ -7,6 +7,7 @@ const stringPattern = /^"[^"\r\n]*"$/;
 
 function generateTokens(sourceCode) {
   let tokens = [];
+  let errors = [];
   let str = "";
   let tokenObj = {};
   let line = 1;
@@ -191,7 +192,32 @@ function generateTokens(sourceCode) {
   tokens.push(tokenObj);
   str = "";
 
-  console.log(tokens);
+  // error handling messages
+
+  for (const token of tokens) {
+    if (token.type === "UNCLASSIFIED") {
+      let errorObj = {
+        lexeme: token.lexeme,
+        message: classifyLexemeError(token.lexeme),
+        line: token.line,
+        column: token.column,
+      };
+      errors.push(errorObj);
+    }
+  }
+
+  if (errors.length > 0) {
+    for (const error of errors) {
+      console.error(
+        `Lexical Error at line ${error.line}, column ${error.column}: ${error.message} '${error.lexeme}'`,
+      );
+    }
+    console.error(`Compilation failed: ${errors.length} lexical error(s).`);
+  } else {
+    console.log(tokens);
+  }
+
+  return {tokens, errors}
 }
 
 function classifyLexemeType(str) {
@@ -209,6 +235,18 @@ function classifyLexemeType(str) {
     return tokenType.STRING;
   } else {
     return "UNCLASSIFIED";
+  }
+}
+
+function classifyLexemeError(lexeme) {
+  if (lexeme.startsWith('"')) {
+    return "Unterminated string literal";
+  } else if (/^[0-9.]+$/.test(lexeme) && /[0-9]/.test(lexeme)) {
+    return "Invalid numeric literal";
+  } else if (/^[0-9]+[a-zA-Z_][a-zA-Z0-9_]*$/.test(lexeme)) {
+    return "Invalid identifier";
+  } else {
+    return "Invalid lexeme";
   }
 }
 

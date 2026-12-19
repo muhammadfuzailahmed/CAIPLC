@@ -20,4 +20,10 @@ const sourceCode = fs.readFileSync("examples/program.txt", "utf8")
 
 // }
 
-generateTokens(sourceCode)
+const result = generateTokens(sourceCode)
+
+if(result.errors?.length > 0) {
+    process.exit(1)
+}
+
+console.log("Lexical analysis completed successfully.");
