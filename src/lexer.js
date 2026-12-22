@@ -36,6 +36,16 @@ function generateTokens(sourceCode) {
     }
     // reading complete strings ✅
     else if (sourceCode[i] === `"`) {
+      if (str.length > 0) {
+        tokenObj = {
+          lexeme: str,
+          type: classifyLexemeType(str),
+          line: line,
+          column: startColumn,
+        };
+        tokens.push(tokenObj);
+        str = "";
+      }
       startColumn = column;
       str += sourceCode[i];
       i++;
@@ -53,6 +63,14 @@ function generateTokens(sourceCode) {
       if (sourceCode[i] === `"`) {
         str += sourceCode[i];
         column++;
+        tokenObj = {
+          lexeme: str,
+          type: classifyLexemeType(str),
+          line: line,
+          column: startColumn,
+        };
+        tokens.push(tokenObj);
+        str = "";
       } else {
         tokenObj = {
           lexeme: str,
@@ -62,12 +80,6 @@ function generateTokens(sourceCode) {
         };
         tokens.push(tokenObj);
         str = "";
-        if (sourceCode[i] === "\r" || sourceCode[i] === "\n") {
-          column = column;
-        } else {
-          column++;
-          startColumn = column;
-        }
         i--; // optional but safer
       }
     }
@@ -217,7 +229,7 @@ function generateTokens(sourceCode) {
     console.log(tokens);
   }
 
-  return {tokens, errors}
+  return { tokens, errors };
 }
 
 function classifyLexemeType(str) {
