@@ -1,0 +1,17 @@
+Declaration = DECLARE, IDENTIFIER, ASSIGN, Expression ;
+Assignment = REASSIGN, IDENTIFIER, ASSIGN, Expression ;
+Output = OUTPUT, Expression ;
+IfStatement = IF, Expression, THEN, Block, { ELSE_IF, Expression, THEN, Block }, [ELSE, Block], DONE ; 
+LoopStatement = WHILE, Expression, DO, Block, DONE ;
+Statement = Declaration | Assignment | Output | IfStatement | LoopStatement ;
+Block = {NEWLINE}, [Statement, {NEWLINE, {NEWLINE}, Statement}], {NEWLINE} ;
+Program = Block, EOF ;
+Primary = INTEGER | FLOAT | BOOLEAN | STRING | IDENTIFIER | INPUT | (LPAREN, Expression, RPAREN) ;
+Unary = (NOT | MINUS), Unary | Primary ;
+Multiplicative = Unary, {(MULTIPLY | DIVIDE | MODULUS), Unary} ;
+Additive = Multiplicative, {(PLUS | MINUS), Multiplictive} ; 
+Comparison = Additive, {(GREATER_THAN | LESS_THAN | GREATER_EQUAL | LESS_EQUAL), Additive} ;
+Equality = Comparison, {(EQUALS | NOT_EQUALS), Comparison} ;
+LogicalAnd = Equality, {AND, Equality} ;
+LogicalOr = LogicalAnd, {OR, LogicalAnd} ;
+Expression = LogicalOr ;
