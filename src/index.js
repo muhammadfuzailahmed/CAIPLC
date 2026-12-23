@@ -1,6 +1,6 @@
 import fs from "fs"
 import { generateTokens } from "./lexer.js"
-import { keywords } from "./tokens.js"
+import { generateAST } from "./parser.js"
 
 
 const sourceCode = fs.readFileSync("examples/program.txt", "utf8")
@@ -26,4 +26,5 @@ if(result.errors?.length > 0) {
     process.exit(1)
 }
 
-console.log("Lexical analysis completed successfully.");
+const parseResult = generateAST(result.tokens)
+console.log(JSON.stringify(parseResult, null, 2));

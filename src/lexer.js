@@ -14,7 +14,7 @@ function generateTokens(sourceCode) {
   let column = 1;
   let startColumn = 1;
 
-  for (let i = 0; i < sourceCode.length; i++) {
+  for (let i = 0; i < sourceCode?.length; i++) {
     if (
       sourceCode[i] === " " ||
       sourceCode[i] === "\t" ||
