@@ -34,6 +34,7 @@ const tokenType = {
   BOOLEAN: "BOOLEAN",
   NEWLINE: "NEWLINE",
   EOF: "EOF",
+  UNKNOWN_KEYWORD: "UNKNOWN_KEYWORD" 
 };
 
 const keywords = {

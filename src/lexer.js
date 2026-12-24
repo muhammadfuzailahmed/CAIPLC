@@ -14,6 +14,22 @@ function generateTokens(sourceCode) {
   let column = 1;
   let startColumn = 1;
 
+  function flushLexeme() {
+    if (str.length === 0) {
+      return;
+    }
+
+    tokenObj = {
+      lexeme: str,
+      type: classifyLexemeType(str, tokens),
+      line: line,
+      column: startColumn,
+    };
+
+    tokens.push(tokenObj);
+    str = "";
+  }
+
   for (let i = 0; i < sourceCode?.length; i++) {
     if (
       sourceCode[i] === " " ||
@@ -24,27 +40,14 @@ function generateTokens(sourceCode) {
         column++;
       }
       if (str.length > 0) {
-        tokenObj = {
-          lexeme: str,
-          type: classifyLexemeType(str),
-          line: line,
-          column: startColumn,
-        };
-        tokens.push(tokenObj);
+        flushLexeme();
         str = "";
       }
     }
     // reading complete strings ✅
     else if (sourceCode[i] === `"`) {
       if (str.length > 0) {
-        tokenObj = {
-          lexeme: str,
-          type: classifyLexemeType(str),
-          line: line,
-          column: startColumn,
-        };
-        tokens.push(tokenObj);
-        str = "";
+        flushLexeme();
       }
       startColumn = column;
       str += sourceCode[i];
@@ -63,85 +66,40 @@ function generateTokens(sourceCode) {
       if (sourceCode[i] === `"`) {
         str += sourceCode[i];
         column++;
-        tokenObj = {
-          lexeme: str,
-          type: classifyLexemeType(str),
-          line: line,
-          column: startColumn,
-        };
-        tokens.push(tokenObj);
-        str = "";
+        flushLexeme();
       } else {
-        tokenObj = {
-          lexeme: str,
-          type: classifyLexemeType(str),
-          line: line,
-          column: startColumn,
-        };
-        tokens.push(tokenObj);
-        str = "";
+        flushLexeme();
         i--; // optional but safer
       }
     }
     // left parentheses
     else if (sourceCode[i] === "(") {
-      if (str.length > 0) {
-        tokenObj = {
-          lexeme: str,
-          type: classifyLexemeType(str),
-          line: line,
-          column: startColumn,
-        };
-        tokens.push(tokenObj);
-        str = "";
-      }
+      flushLexeme();
+
+      startColumn = column;
       str = sourceCode[i];
-      tokenObj = {
-        lexeme: str,
-        type: classifyLexemeType(str),
-        line: line,
-        column: column,
-      };
-      tokens.push(tokenObj);
-      str = "";
+
+      flushLexeme();
+
       column++;
       startColumn = column;
     }
     // right parentheses
     else if (sourceCode[i] === ")") {
-      if (str.length > 0) {
-        tokenObj = {
-          lexeme: str,
-          type: classifyLexemeType(str),
-          line: line,
-          column: startColumn,
-        };
-        tokens.push(tokenObj);
-        str = "";
-      }
+      flushLexeme();
+
+      startColumn = column;
       str = sourceCode[i];
-      tokenObj = {
-        lexeme: str,
-        type: classifyLexemeType(str),
-        line: line,
-        column: column,
-      };
-      tokens.push(tokenObj);
-      str = "";
+
+      flushLexeme();
+
       column++;
       startColumn = column;
     }
     // reading comments
     else if (sourceCode[i] === "#") {
       if (str.length > 0) {
-        tokenObj = {
-          lexeme: str,
-          type: classifyLexemeType(str),
-          line: line,
-          column: startColumn,
-        };
-        tokens.push(tokenObj);
-        str = "";
+        flushLexeme();
       }
       while (
         i < sourceCode.length &&
@@ -156,14 +114,7 @@ function generateTokens(sourceCode) {
     //newline
     else if (sourceCode[i] === "\n") {
       if (str.length > 0) {
-        tokenObj = {
-          lexeme: str,
-          type: classifyLexemeType(str),
-          line: line,
-          column: startColumn,
-        };
-        tokens.push(tokenObj);
-        str = "";
+        flushLexeme();
       }
       tokenObj = {
         lexeme: sourceCode[i],
@@ -171,8 +122,8 @@ function generateTokens(sourceCode) {
         line: line,
         column: column,
       };
+
       tokens.push(tokenObj);
-      str = "";
       line++;
       column = 1;
     } else {
@@ -185,14 +136,7 @@ function generateTokens(sourceCode) {
   }
 
   if (str.length > 0) {
-    tokenObj = {
-      lexeme: str,
-      type: classifyLexemeType(str),
-      line: line,
-      column: startColumn,
-    };
-    tokens.push(tokenObj);
-    str = "";
+    flushLexeme();
   }
 
   tokenObj = {
@@ -207,10 +151,16 @@ function generateTokens(sourceCode) {
   // error handling messages
 
   for (const token of tokens) {
-    if (token.type === "UNCLASSIFIED") {
+    if (
+      token.type === "UNCLASSIFIED" ||
+      token.type === tokenType.UNKNOWN_KEYWORD
+    ) {
       let errorObj = {
         lexeme: token.lexeme,
-        message: classifyLexemeError(token.lexeme),
+        message:
+          token.type === tokenType.UNKNOWN_KEYWORD
+            ? "unknown keyword"
+            : classifyLexemeError(token.lexeme),
         line: token.line,
         column: token.column,
       };
@@ -226,13 +176,13 @@ function generateTokens(sourceCode) {
     }
     console.error(`Compilation failed: ${errors.length} lexical error(s).`);
   } else {
-    console.log(tokens);
+    console.table(tokens);
   }
 
   return { tokens, errors };
 }
 
-function classifyLexemeType(str) {
+function classifyLexemeType(str, tokens) {
   const lowerCaseStr = str.toLowerCase();
 
   if (Object.hasOwn(keywords, lowerCaseStr)) {
@@ -242,6 +192,10 @@ function classifyLexemeType(str) {
   } else if (floatPattern.test(str)) {
     return tokenType.FLOAT;
   } else if (identifierPattern.test(str)) {
+    let lastToken = tokens[tokens.length - 1];
+    if (tokens.length === 0 || lastToken.type === tokenType.NEWLINE) {
+      return tokenType.UNKNOWN_KEYWORD;
+    }
     return tokenType.IDENTIFIER;
   } else if (stringPattern.test(str)) {
     return tokenType.STRING;

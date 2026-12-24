@@ -20,11 +20,17 @@ const sourceCode = fs.readFileSync("examples/program.txt", "utf8")
 
 // }
 
+
 const result = generateTokens(sourceCode)
 
 if(result.errors?.length > 0) {
     process.exit(1)
 }
 
-const parseResult = generateAST(result.tokens)
-console.log(JSON.stringify(parseResult, null, 2));
+try {
+    const parseResult = generateAST(result.tokens);
+    console.log(JSON.stringify(parseResult, null, 2));
+} catch (error) {
+    console.error(error.message);
+    process.exit(1);
+}
